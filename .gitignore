@@ -1,0 +1,8 @@
+.git/
+.DS_Store
+*.log
+.env
+.env.*
+node_modules/
+service-clb-backup.yaml
+nlb-service.yaml

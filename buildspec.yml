@@ -1,0 +1,31 @@
+version: 0.2
+
+env:
+  exported-variables:
+    - IMAGE_TAG
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 367751739801.dkr.ecr.ap-south-1.amazonaws.com
+      - echo Preparing image tag
+      - export IMAGE_TAG=$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - echo Image tag is $IMAGE_TAG
+
+  build:
+    commands:
+      - echo Building Docker image
+      - docker build -t brain-tasks-app:$IMAGE_TAG .
+      - docker tag brain-tasks-app:$IMAGE_TAG 367751739801.dkr.ecr.ap-south-1.amazonaws.com/brain-tasks-app:$IMAGE_TAG
+
+  post_build:
+    commands:
+      - echo Pushing Docker image to ECR
+      - docker push 367751739801.dkr.ecr.ap-south-1.amazonaws.com/brain-tasks-app:$IMAGE_TAG
+      - echo Docker image pushed successfully
+
+artifacts:
+  files:
+    - deployment.yaml
+    - service.yaml
